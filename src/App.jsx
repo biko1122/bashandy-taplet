@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import Login from './components/Login'
 import Board from './components/Board'
 import { fetchMe, getStoredUser, getToken, clearSession } from './api'
+import useAutoUpdate from './useAutoUpdate'
 
 /**
  * البوابة: فيه توكن محفوظ؟ نتأكد إنه لسه شغال ونفتح الشاشة.
  * مفيش؟ شاشة الدخول.
  */
 export default function App() {
+  /* لو رفعنا نسخة جديدة الشاشة بتحدّث نفسها (التابلت وأبلكيشن الكمبيوتر بيفضلوا مفتوحين أيام) */
+  useAutoUpdate()
+
   const [user, setUser] = useState(getStoredUser)
   const [checking, setChecking] = useState(Boolean(getToken()))
   const [offline, setOffline] = useState(false)
