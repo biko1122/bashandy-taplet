@@ -5,8 +5,6 @@ import {
   fetchHistoryOrders,
   fetchStatusMeta,
   fetchComplaintCounts,
-  fetchWhatsAppHealth,
-  fetchConversations,
   fetchRiders,
   updateOrderStatus,
   fetchCounter,
@@ -14,7 +12,6 @@ import {
 } from '../api'
 import useWakeLock from '../useWakeLock'
 import AdminComplaints from './AdminComplaints'
-import Inbox from './Inbox'
 import AdminRiders from './AdminRiders'
 import AdminPrices from './AdminPrices'
 import AdminUsers from './AdminUsers'
@@ -87,9 +84,6 @@ export default function Board({ user, onLogout }) {
   const [meta, setMeta] = useState(null) // labels + transitions من السيرفر
   const [tab, setTab] = useState('all')
   const [connected, setConnected] = useState(true)
-  /* حالة بوت الواتساب — لو التوكن خلص البوت بيسكت من غير علامة،
-     فالتابلت هو اللي بيقول للناس. بنسأل كل دقيقتين. */
-  const [botHealth, setBotHealth] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [flash, setFlash] = useState(null) // رسالة قصيرة بعد أي عملية
 
@@ -104,8 +98,6 @@ export default function Board({ user, onLogout }) {
   const [view, setView] = useState('orders')
   /* عدد الشكاوي الجديدة — بيظهر كشارة على زرار الشكاوي */
   const [newComplaints, setNewComplaints] = useState(0)
-  /* محادثات واتساب مستنية موظف — البوت رفع إيده فيها */
-  const [waitingChats, setWaitingChats] = useState(0)
   /* المناديب الشغالين — بيتعرضوا وقت "خرج من المطعم" */
   const [riders, setRiders] = useState([])
   const [counter, setCounter] = useState(null)   // رقم التذكرة الجاي
@@ -171,16 +163,6 @@ export default function Board({ user, onLogout }) {
     if (tab === 'history') loadHistory()
   }, [tab, loadHistory])
 
-  useEffect(() => {
-    const read = () =>
-      fetchWhatsAppHealth()
-        .then((r) => setBotHealth(r.data))
-        .catch(() => {})
-    read()
-    const timer = setInterval(() => shouldPoll() && read(), 120000)
-    return () => clearInterval(timer)
-  }, [])
-
   /* عدّاد الشكاوي — للأدمن بس، وبوتيرة أهدى من الأوردرات
      (الشكوى مش حاجة بتتحل في ثواني زي الأوردر) */
   /* المناديب — بيتحمّلوا مرة واحدة، وبيتحدّثوا لو الأدمن ضاف حد */
@@ -209,27 +191,6 @@ export default function Board({ user, onLogout }) {
       setResetting(false)
     }
   }
-
-  /* المحادثات المستنية: ده شغل أي موظف على التابلت مش الأدمن بس —
-     الزبون اللي مستني رد مبيفرقش معاه مين اللي هيرد عليه. */
-  useEffect(() => {
-    const read = () =>
-      fetchConversations()
-        .then((result) => {
-          const now = result.data?.waiting ?? 0
-          /* نغمة لما محادثة جديدة تستنى — من غيرها العدّاد بيزيد في
-             صمت، والموظف الواقف على تاب الأوردرات عمره ما هيلاحظ إن
-             فيه زبون طالب حد يكلّمه. نفس منطق الأوردر الجديد. */
-          setWaitingChats((was) => {
-            if (now > was && localStorage.getItem('tablet.sound') !== 'off') beep()
-            return now
-          })
-        })
-        .catch(() => {})
-    read()
-    const timer = setInterval(() => shouldPoll() && read(), POLL_MS)
-    return () => clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     if (user?.role !== 'ADMIN') return
@@ -346,20 +307,6 @@ export default function Board({ user, onLogout }) {
 
         <div className="topbar__tools">
           {/* الأسعار والشكاوي — للأدمن الأساسي بس */}
-          {/* المحادثات — متاحة لأي موظف */}
-          <button
-            type="button"
-            className={`tool tool--wide ${view === 'inbox' ? 'is-on' : ''} ${
-              waitingChats > 0 ? 'tool--alert' : ''
-            }`}
-            onClick={() => setView(view === 'inbox' ? 'orders' : 'inbox')}
-          >
-            {view === 'inbox' ? '📋 الأوردرات' : '💬 المحادثات'}
-            {waitingChats > 0 && view !== 'inbox' ? (
-              <span className="tool__count">{waitingChats}</span>
-            ) : null}
-          </button>
-
           {user?.role === 'ADMIN' ? (
             <>
               <button
@@ -437,14 +384,6 @@ export default function Board({ user, onLogout }) {
         <div className="alert alert--offline">⚠️ مش قادر أوصل للسيرفر — بحاول تاني…</div>
       ) : null}
 
-      {/* بوت الواتساب واقف أو قرب يقف — الموظف لازم يشوفها */}
-      {botHealth && botHealth.status !== 'ok' && botHealth.status !== 'off' ? (
-        <div className={`alert alert--bot alert--bot-${botHealth.status}`}>
-          {botHealth.status === 'down' ? '🔴' : '🟡'} {botHealth.message}
-          {botHealth.action ? <span className="alert__hint">{botHealth.action}</span> : null}
-        </div>
-      ) : null}
-
       {flash ? <div className={`alert alert--${flash.kind}`}>{flash.text}</div> : null}
 
       {/* ---------------------- لوحات الأدمن ---------------------- */}
@@ -452,8 +391,6 @@ export default function Board({ user, onLogout }) {
         <AdminPrices onFlash={setFlash} />
       ) : view === 'complaints' ? (
         <AdminComplaints onFlash={setFlash} />
-      ) : view === 'inbox' ? (
-        <Inbox onCountChange={setWaitingChats} />
       ) : view === 'users' ? (
         <AdminUsers me={user} onFlash={setFlash} />
       ) : view === 'riders' ? (
