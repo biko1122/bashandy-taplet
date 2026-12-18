@@ -1729,3 +1729,379 @@ a {
   line-height: 1.7;
   margin: 0;
 }
+
+/* ==========================================================================
+   التسجيل على سيستم الكاشير (رقم البون)
+   ========================================================================== */
+
+.badge--pos {
+  background: var(--brand);
+  color: #f2c873;
+}
+
+.ocard__pos {
+  margin: 0.6rem 1rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px dashed var(--c-pending);
+  border-radius: var(--radius);
+  background: var(--c-pending-bg);
+  color: var(--c-pending);
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ocard__pos-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn--pos {
+  background: var(--brand);
+  color: #fff;
+  min-height: 40px;
+  padding-inline: 0.9rem;
+}
+
+.btn--pos-ghost {
+  background: transparent;
+  color: var(--brand);
+  border: 1.5px solid var(--brand);
+  min-height: 40px;
+  padding-inline: 0.9rem;
+}
+
+.ocard__pos--form {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.ocard__pos-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.ocard__pos-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  background: #fff;
+}
+
+.ocard__pos-cancel {
+  background: none;
+  border: 0;
+  color: var(--text-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ocard__pos-error {
+  color: var(--c-cancel);
+  font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   نوافذ أبلكيشن الكمبيوتر: نافذة الطلب فوق الكاشير + إشعار الطلب الجديد
+   ========================================================================== */
+
+html.is-overlay,
+html.is-overlay body,
+html.is-toast,
+html.is-toast body {
+  background: transparent;
+  overflow: hidden;
+}
+
+/* ---------- نافذة الطلب ---------- */
+
+.ov,
+.ov *,
+.toast,
+.toast * {
+  box-sizing: border-box;
+}
+
+.ov {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fbf6ee;
+  color: #2b1010;
+  border: 1.5px solid #d9a94e;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ov__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: #4a0909;
+  color: #f8f0e6;
+  font-size: 1.05rem;
+  /* بتتسحب من هنا لأي مكان على الشاشة */
+  -webkit-app-region: drag;
+  cursor: move;
+}
+
+.ov__x {
+  -webkit-app-region: no-drag;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8f0e6;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.ov__x:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.ov__body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+
+.ov__loading {
+  padding: 1.5rem;
+  text-align: center;
+  color: #7d5a50;
+}
+
+.ov__who {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px dashed rgba(43, 16, 16, 0.2);
+}
+
+.ov__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.ov__row--wrap {
+  align-items: flex-start;
+}
+
+.ov__label {
+  flex: none;
+  width: 4.2rem;
+  font-size: 0.85rem;
+  color: #7d5a50;
+}
+
+.ov__row b {
+  flex: 1;
+  min-width: 0;
+}
+
+.ov__copy {
+  flex: none;
+  border: 1px solid rgba(43, 16, 16, 0.25);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4a0909;
+  cursor: pointer;
+}
+
+.ov__items {
+  list-style: none;
+  padding: 0.6rem 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  border-bottom: 2px dashed rgba(43, 16, 16, 0.2);
+}
+
+.ov__items li {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  gap: 0.4rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.ov__qty {
+  color: #c96a12;
+}
+
+.ov__name em {
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #7d5a50;
+}
+
+.ov__note,
+.ov__order-note {
+  display: block;
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.45rem;
+  width: fit-content;
+  border-radius: 6px;
+  background: var(--c-pending-bg);
+  color: var(--c-pending);
+  font-size: 0.9rem;
+}
+
+.ov__order-note {
+  margin-top: 0.6rem;
+  font-weight: 700;
+}
+
+.ov__total {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  font-size: 1.15rem;
+}
+
+.ov__form {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 2px dashed rgba(43, 16, 16, 0.2);
+}
+
+.ov__form label {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.ov__form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 0.9rem;
+  border: 2px solid rgba(43, 16, 16, 0.25);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #2b1010;
+  letter-spacing: 0.05em;
+}
+
+.ov__form input:focus {
+  outline: none;
+  border-color: #e8862a;
+  box-shadow: 0 0 0 3px rgba(232, 134, 42, 0.25);
+}
+
+.ov__error {
+  color: var(--c-cancel);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.ov__done {
+  min-height: 54px;
+  border: 0;
+  border-radius: 12px;
+  background: #4a0909;
+  color: #f8f0e6;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ov__done:hover {
+  background: #5e0d0d;
+}
+
+.ov__done:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- إشعار الطلب الجديد ---------- */
+
+.toast {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem;
+  background: #360606;
+  color: #f8f0e6;
+  border: 2px solid #e8862a;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.toast__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.15rem;
+}
+
+.toast__x {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8f0e6;
+  cursor: pointer;
+}
+
+.toast__info {
+  color: #e6d2c2;
+  font-size: 0.92rem;
+}
+
+.toast__error {
+  color: #ff9a86;
+  font-size: 0.82rem;
+}
+
+.toast__accept {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #e8862a;
+  color: #2b1010;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.toast__accept:hover {
+  background: #f0973f;
+}
+
+.toast__accept:disabled {
+  opacity: 0.6;
+}

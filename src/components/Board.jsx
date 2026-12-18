@@ -11,6 +11,8 @@ import {
   resetCounter,
 } from '../api'
 import useWakeLock from '../useWakeLock'
+import { beep } from '../sound'
+import { desktop, isDesktop, toastSummary } from '../desktop'
 import AdminComplaints from './AdminComplaints'
 import AdminRiders from './AdminRiders'
 import AdminPrices from './AdminPrices'
@@ -31,7 +33,9 @@ const POLL_MS = 8000
  * الأوردرات مبتيجيش وإحنا قافلين، فمفيش حاجة بنفوّتها.
  */
 const shouldPoll = () => {
-  if (typeof document !== 'undefined' && document.hidden) return false
+  /* أبلكيشن الكمبيوتر شغال في الخلفية ورا سيستم الكاشير — لازم يفضل يسأل
+     حتى والنافذة مخفية، وإلا الطلب الجديد مش هيطلع له إشعار */
+  if (!isDesktop && typeof document !== 'undefined' && document.hidden) return false
   try {
     const hour = Number(
       new Intl.DateTimeFormat('en-US', {
@@ -56,27 +60,6 @@ const TABS = [
   { id: 'history', label: 'السجل', statuses: ['COMPLETED', 'CANCELLED'] },
 ]
 
-/* نغمة تنبيه بسيطة للأوردر الجديد — من غير أي ملف صوت */
-const beep = () => {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)()
-    const play = (freq, start, duration) => {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.frequency.value = freq
-      gain.gain.setValueAtTime(0.25, ctx.currentTime + start)
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration)
-      osc.start(ctx.currentTime + start)
-      osc.stop(ctx.currentTime + start + duration)
-    }
-    play(880, 0, 0.18)
-    play(1175, 0.2, 0.25)
-  } catch {
-    /* المتصفح رافض الصوت قبل أي تفاعل — مش مشكلة */
-  }
-}
 
 export default function Board({ user, onLogout }) {
   const [orders, setOrders] = useState([])
@@ -118,7 +101,18 @@ export default function Board({ user, onLogout }) {
         const fresh = list.filter(
           (order) => order.status === 'PENDING' && !seenIds.current.has(order.id)
         )
-        if (fresh.length && localStorage.getItem('tablet.sound') !== 'off') beep()
+        /* على الكمبيوتر: إشعار فوق أي برنامج (والصوت جوّاه). على التابلت: النغمة */
+        if (fresh.length && desktop) desktop.notifyNewOrders(fresh.map(toastSummary))
+        else if (fresh.length && localStorage.getItem('tablet.sound') !== 'off') beep()
+      } else if (desktop) {
+        /* البرنامج لسه فاتح وفيه طلبات مستنية من قبل — تطلع لها إشعارات برضه.
+           بس اللي من آخر ٣ ساعات: الأقدم من كده أكيد اتعامل معاه بالتليفون
+           ومش هنغرق الشاشة بيه. */
+        const recent = Date.now() - 3 * 60 * 60 * 1000
+        const waiting = list.filter(
+          (order) => order.status === 'PENDING' && new Date(order.createdAt).getTime() > recent
+        )
+        if (waiting.length) desktop.notifyNewOrders(waiting.map(toastSummary))
       }
       seenIds.current = new Set(list.map((order) => order.id))
 
@@ -203,6 +197,14 @@ export default function Board({ user, onLogout }) {
     return () => clearInterval(timer)
   }, [user, view])
 
+  /* نافذة الطلب أو الإشعار غيّروا حاجة (استقبال، رقم البون) → نحدّث القايمة */
+  useEffect(() => desktop?.onRefresh?.(() => loadActive()), [loadActive])
+
+  /* الكارت سجّل رقم البون من التابلت نفسه */
+  const handleUpdated = useCallback((updated) => {
+    setOrders((current) => current.map((o) => (o.id === updated.id ? updated : o)))
+  }, [])
+
   /* ------------------------------ تغيير الحالة ------------------------------ */
 
   const handleStatus = useCallback(
@@ -212,6 +214,9 @@ export default function Board({ user, onLogout }) {
       try {
         const result = await updateOrderStatus(order.id, status, extra)
         const updated = result.data
+
+        /* على الكمبيوتر: أول ما يستقبل، نافذة الطلب تطلع فوق سيستم الكاشير */
+        if (desktop && updated.status === 'ACCEPTED') desktop.openOverlay(updated.id)
 
         setOrders((current) =>
           ['COMPLETED', 'CANCELLED'].includes(updated.status)
@@ -435,6 +440,7 @@ export default function Board({ user, onLogout }) {
               labels={meta?.labels}
               transitions={meta?.transitions}
               onStatus={handleStatus}
+              onUpdated={handleUpdated}
               busyId={busyId}
               riders={riders}
             />

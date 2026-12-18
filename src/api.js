@@ -142,6 +142,13 @@ export const fetchHistoryOrders = () =>
 export const updateOrderStatus = (orderId, status, extra = {}) =>
   request(`/api/orders/${orderId}/status`, { method: 'PATCH', body: { status, ...extra } })
 
+/** أوردر واحد بكل تفاصيله — نافذة الطلب في أبلكيشن الكمبيوتر */
+export const fetchOrder = (orderId) => request(`/api/orders/${orderId}`)
+
+/** الموظف سجّل الأوردر على سيستم الكاشير — رقم البون إجباري */
+export const registerOnPos = (orderId, posTicketNumber) =>
+  request(`/api/orders/${orderId}/pos`, { method: 'POST', body: { posTicketNumber } })
+
 /* ------------------------------ مناديب التوصيل ------------------------------ */
 
 export const fetchRiders = (all = false) => request(`/api/delivery${all ? '?all=true' : ''}`)
