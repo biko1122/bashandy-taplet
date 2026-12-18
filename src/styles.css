@@ -597,6 +597,19 @@ a {
   color: var(--c-preparing);
 }
 
+/* ملاحظة على صنف لوحده — نفس لون ملاحظة الأوردر عشان العين تلقطها */
+.ocard__inote {
+  display: block;
+  margin-top: 0.15rem;
+  padding: 0.15rem 0.5rem;
+  width: fit-content;
+  background: var(--c-pending-bg);
+  color: var(--c-pending);
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
 .ocard__iprice {
   flex: none;
   font-size: 0.92rem;

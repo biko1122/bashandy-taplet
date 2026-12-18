@@ -144,6 +144,8 @@ export default function OrderCard({ order, labels, transitions, onStatus, busyId
                   {item.options.map((option) => `${option.groupName}: ${option.choiceName}`).join(' · ')}
                 </em>
               ) : null}
+              {/* ملاحظة الزبون على الصنف ده بالذات — لازم تبان للي بيجهّز */}
+              {item.note ? <strong className="ocard__inote">📝 {item.note}</strong> : null}
             </span>
             <span className="ocard__iprice">{item.lineTotal} ج</span>
           </li>
