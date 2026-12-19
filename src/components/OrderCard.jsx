@@ -207,6 +207,9 @@ export default function OrderCard({
 
         {isDelivery ? (
           <p className="ocard__address">
+            {order.deliveryArea ? (
+              <span className="ocard__area">📍 {order.deliveryArea}</span>
+            ) : null}
             <span className="ocard__address-label">العنوان:</span> {order.deliveryAddress}
           </p>
         ) : (

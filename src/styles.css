@@ -2105,3 +2105,18 @@ html.is-toast body {
 .toast__accept:disabled {
   opacity: 0.6;
 }
+
+/* المنطقة — أول حاجة الموظف يشوفها في العنوان */
+.ocard__area {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #fde7cf;
+  color: #7a3a06;
+  font-weight: 800;
+}
+
+.ov__area {
+  color: #b45309;
+}

@@ -110,6 +110,13 @@ export default function OrderOverlay({ orderId }) {
             <b dir="ltr">{phone}</b>
             <Copy value={phone} />
           </p>
+          {order.deliveryArea ? (
+            <p className="ov__row">
+              <span className="ov__label">المنطقة</span>
+              <b className="ov__area">{order.deliveryArea}</b>
+              <Copy value={order.deliveryArea} />
+            </p>
+          ) : null}
           {order.deliveryAddress ? (
             <p className="ov__row ov__row--wrap">
               <span className="ov__label">العنوان</span>
